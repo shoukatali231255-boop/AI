@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rear AI - Your Smart Assistant</title>
+  <style>
+    /* General Styles */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Welcome Screen */
+    #welcome-screen {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #welcome-screen h1 {
+      font-size: 2.5rem;
+      color: #007bff;
+      margin-bottom: 10px;
+    }
+
+    #welcome-screen p {
+      font-size: 1.2rem;
+      color: #333;
+    }
+
+    /* Chat Container */
+    .chat-container {
+      width: 400px;
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      z-index: 1;
+    }
+
+    /* Chat Box */
+    #chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      border-bottom: 1px solid #ddd;
+      max-height: 400px;
+    }
+
+    /* Input Container */
+    .input-container {
+      display: flex;
+      padding: 10px;
+      background-color: #f9f9f9;
+      gap: 10px;
+    }
+
+    #user-input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+
+    #send-btn, #clear-btn {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #send-btn:hover, #clear-btn:hover {
+      background-color: #0056b3;
+    }
+
+    /* Message Styles */
+    .message {
+      margin-bottom: 15px;
+    }
+
+    .message.user {
+      text-align: right;
+    }
+
+    .message.bot {
+      text-align: left;
+    }
+
+    .message p {
+      display: inline-block;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 70%;
+    }
+
+    .message.user p {
+      background-color: #007bff;
+      color: #fff;
+    }
+
+    .message.bot p {
+      background-color: #f1f1f1;
+      color: #333;
+    }
+
+    /* Ad Container */
+    #ad-container {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background-color: transparent;
+      margin-top: 20px;
+    }
+
+    /* Full-screen Ad Overlay */
+    .ad-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .ad-container-full {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ad-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+    }
+
+    .skip-ad-btn {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: #ff5722;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      z-index: 2001;
+    }
+
+    .skip-ad-btn:hover {
+      background-color: #e64a19;
+    }
+
+    .app-content {
+      display: none;
+    }
+
+    /* Countdown timer */
+    .countdown {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .chat-container {
+        width: 90%;
+      }
+      
+      .skip-ad-btn {
+        bottom: 10px;
+        right: 10px;
+        padding: 8px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-screen Ad Overlay -->
+  <div class="ad-overlay" id="ad-overlay">
+    <div class="countdown" id="countdown">Ad: 15s</div>
+    <div class="ad-container-full">
+      <iframe src="https://www.revenuecpmgate.com/mhnbbarkja?key=ad1550ff2040b0e0a262f7346f26bb71" class="ad-frame" frameborder="0"></iframe>
+    </div>
+    <button class="skip-ad-btn" id="skip-ad-btn">Skip Ad</button>
+  </div>
+
+  <!-- App Content -->
+  <div class="app-content" id="app-content">
+    <!-- Welcome Message -->
+    <div id="welcome-screen">
+      <h1>Welcome to Rear AI!</h1>
+      <p>Your smart assistant is here to help. Start chatting below.</p>
+    </div>
+
+    <!-- Chat Container -->
+    <div class="chat-container">
+      <div id="chat-box"></div>
+      <div class="input-container">
+        <input type="text" id="user-input" placeholder="Type your message..." />
+        <button id="send-btn">Send</button>
+        <button id="clear-btn">Clear Chat</button>
+      </div>
+    </div>
+
+    <!-- Ad Container -->
+    <div id="ad-container">
+      <script type="text/javascript">
+        atOptions = {
+          'key' : 'df4d795569fc7b9dbff68a958a746434',
+          'format' : 'iframe',
+          'height' : 60,
+          'width' : 468,
+          'params' : {}
+        };
+      </script>
+      <script type="text/javascript" src="//thermometerpushfulabnegate.com/df4d795569fc7b9dbff68a958a746434/invoke.js"></script>
+    </div>
+  </div>
+
+  <script>
+    // Ad functionality
+    const adOverlay = document.getElementById('ad-overlay');
+    const skipAdBtn = document.getElementById('skip-ad-btn');
+    const appContent = document.getElementById('app-content');
+    const countdownEl = document.getElementById('countdown');
+    
+    let countdown = 15;
+    let countdownInterval;
+    
+    // Show ad on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      adOverlay.style.display = 'flex';
+      appContent.style.display = 'none';
+      
+      // Start countdown timer
+      countdownInterval = setInterval(function() {
+        countdown--;
+        countdownEl.textContent = `Ad: ${countdown}s`;
+        
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          skipAd();
+        }
+      }, 1000);
+    });
+    
+    // Skip ad button functionality
+    skipAdBtn.addEventListener('click', function() {
+      clearInterval(countdownInterval);
+      skipAd();
+    });
+    
+    function skipAd() {
+      adOverlay.style.display = 'none';
+      appContent.style.display = 'block';
+    }
+
+    // Chat functionality
+    const API_KEY = "AIzaSyAMBF1xeNkSJgbgbFh_MG1UKIdX1zBm8y4"; // Replace with your actual API key
+    const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const clearBtn = document.getElementById("clear-btn");
+
+    // Display Welcome Message (only after ad is skipped)
+    function initChat() {
+      appendMessage("bot", "Welcome to Rear AI! How can I assist you today?");
+    }
+
+    // Event Listeners
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+    clearBtn.addEventListener("click", clearChat);
+
+    // Send Message Function
+    function sendMessage() {
+      const userMessage = userInput.value.trim();
+      if (!userMessage) return;
+
+      // Display user message
+      appendMessage("user", userMessage);
+      userInput.value = "";
+
+      // Show loading indicator
+      const loadingMessage = appendMessage("bot", "Rear AI is typing...");
+
+      // Call the API
+      fetch(`${API_URL}?key=${API_KEY}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userMessage }] }],
+        }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          // Remove loading indicator
+          chatBox.removeChild(loadingMessage);
+
+          const botMessage = data.candidates[0].content.parts[0].text;
+          appendMessage("bot", botMessage);
+        })
+        .catch((error) => {
+          // Remove loading indicator
+          chatBox.removeChild(loadingMessage);
+
+          console.error("Error:", error);
+          appendMessage("bot", "Sorry, something went wrong. Please try again.");
+        });
+    }
+
+    // Append Message Function
+    function appendMessage(sender, message) {
+      const messageElement = document.createElement("div");
+      messageElement.classList.add("message", sender);
+      messageElement.innerHTML = `<p>${message}</p>`;
+      chatBox.appendChild(messageElement);
+      chatBox.scrollTop = chatBox.scrollHeight; // Auto-scroll to the latest message
+      return messageElement;
+    }
+
+    // Clear Chat Function
+    function clearChat() {
+      chatBox.innerHTML = "";
+      appendMessage("bot", "Welcome to Rear AI! How can I assist you today?");
+    }
+    
+    // Initialize chat when ad is skipped
+    skipAdBtn.addEventListener('click', initChat);
+  </script>
+</body>
+</html>
